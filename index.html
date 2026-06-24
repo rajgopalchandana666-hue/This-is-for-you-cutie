@@ -1,0 +1,586 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Birthday Surprise 👑</title>
+    <!-- FontAwesome for Premium Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --bg-color: #0b0712;
+            --premium-card: rgba(28, 18, 46, 0.8);
+            --accent-pink: #ff4d79;
+            --accent-gold: #ffb703;
+            --text-white: #ffffff;
+            --text-muted: #c3bef7;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: radial-gradient(circle at 50% 50%, #23123a 0%, #0b0712 100%);
+            color: var(--text-white);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 20px 15px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 420px;
+            position: relative;
+        }
+
+        /* Pookie Luxury Glassmorphism Look */
+        .card {
+            background: var(--premium-card);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 35px;
+            padding: 40px 25px;
+            text-align: center;
+            border: 2px solid rgba(255, 77, 121, 0.25);
+            box-shadow: 0 20px 50px rgba(255, 77, 121, 0.1), inset 0 0 25px rgba(255, 77, 121, 0.05);
+            transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Page Toggle System */
+        .page {
+            display: none;
+            opacity: 0;
+            transform: scale(0.95);
+        }
+
+        .page.active {
+            display: block !important;
+            animation: fadeInUp 0.5s forwards cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: scale(1);
+            }
+        }
+
+        .tagline {
+            color: var(--accent-gold);
+            font-size: 0.85rem;
+            letter-spacing: 3px;
+            text-transform: uppercase;
+            margin-bottom: 20px;
+            font-weight: bold;
+            text-shadow: 0 0 8px rgba(255, 183, 3, 0.4);
+        }
+
+        /* --- LOCK SCREEN KEYPAD --- */
+        .pin-display {
+            display: flex;
+            justify-content: center;
+            gap: 16px;
+            margin: 25px 0;
+        }
+
+        .pin-dot {
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            border: 2px solid rgba(255, 77, 121, 0.4);
+            transition: all 0.2s;
+        }
+
+        .pin-dot.filled {
+            background-color: var(--accent-pink);
+            box-shadow: 0 0 15px var(--accent-pink);
+            transform: scale(1.1);
+        }
+
+        .keypad-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 16px;
+            max-width: 280px;
+            margin: 0 auto;
+        }
+
+        .key-btn {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            color: var(--text-white);
+            font-size: 1.4rem;
+            font-weight: 600;
+            padding: 18px;
+            border-radius: 50%;
+            cursor: pointer;
+            aspect-ratio: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.15s, transform 0.1s;
+        }
+
+        .key-btn:active {
+            background: var(--accent-pink);
+            transform: scale(0.95);
+            box-shadow: 0 0 15px var(--accent-pink);
+        }
+
+        #error-text {
+            color: #ff4d4d;
+            font-size: 0.9rem;
+            margin-top: 15px;
+            min-height: 20px;
+            font-weight: 500;
+        }
+
+        .shake {
+            animation: shakeAnim 0.4s ease-in-out;
+        }
+
+        @keyframes shakeAnim {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-10px); }
+            40%, 80% { transform: translateX(10px); }
+        }
+
+        /* --- CAT GIFs LAYOUT --- */
+        .cat-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin: 25px 0;
+        }
+
+        .cat-box {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 20px;
+            padding: 10px;
+            border: 1px solid rgba(255, 77, 121, 0.15);
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+
+        .cat-box img {
+            width: 100%;
+            height: 130px;
+            object-fit: cover;
+            border-radius: 15px;
+        }
+
+        .cat-box p {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            margin-top: 8px;
+            font-weight: 500;
+        }
+
+        /* --- CAMERA CLICK & REVEAL --- */
+        .camera-trigger-zone {
+            background: rgba(255, 77, 121, 0.05);
+            border: 2px dashed var(--accent-pink);
+            border-radius: 25px;
+            padding: 40px 15px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+            box-shadow: 0 0 15px rgba(255, 77, 121, 0.05);
+        }
+
+        .camera-trigger-zone:active { transform: scale(0.97); }
+
+        .cam-icon {
+            font-size: 4rem;
+            color: var(--accent-pink);
+            animation: float 1.5s infinite alternate ease-in-out;
+            text-shadow: 0 0 15px rgba(255, 77, 121, 0.4);
+        }
+
+        .camera-flash {
+            position: fixed;
+            top: 0; left: 0; width: 100vw; height: 100vh;
+            background: #ffffff;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+        .flash-on { animation: flashEffect 0.35s ease-out; }
+
+        @keyframes flashEffect {
+            0% { opacity: 0; }
+            20% { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .polaroid-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            margin-top: 25px;
+            align-items: center;
+        }
+
+        .polaroid-card {
+            background: #ffffff;
+            color: #111111;
+            padding: 12px 12px 18px 12px;
+            border-radius: 12px;
+            width: 90%;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+            transform: rotate(-1.5deg);
+            transition: transform 0.3s;
+        }
+        .polaroid-card:nth-child(2) { transform: rotate(2deg); }
+
+        .polaroid-card img {
+            width: 100%;
+            height: auto;
+            max-height: 280px;
+            object-fit: cover;
+            border-radius: 8px;
+        }
+
+        .polaroid-card p {
+            font-size: 0.9rem;
+            margin-top: 12px;
+            font-family: 'Georgia', serif;
+            font-weight: bold;
+            font-style: italic;
+            color: #2b2b2b;
+            line-height: 1.4;
+        }
+
+        /* --- CAKE SEGMENT --- */
+        .cake-box {
+            font-size: 6rem;
+            cursor: pointer;
+            user-select: none;
+            margin: 25px 0;
+            display: inline-block;
+            transition: transform 0.2s;
+            filter: drop-shadow(0 0 10px rgba(255,77,121,0.3));
+        }
+
+        /* --- LUXURY LETTER --- */
+        .luxury-letter {
+            background: #fffdf5;
+            color: #1a1c22;
+            padding: 25px;
+            border-radius: 24px;
+            text-align: left;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            box-shadow: inset 0 0 20px rgba(0,0,0,0.05), 0 15px 30px rgba(0,0,0,0.4);
+            border-left: 6px solid var(--accent-pink);
+            margin-top: 15px;
+        }
+
+        /* --- GIFT BOX AREA --- */
+        .gift-trigger-box {
+            background: rgba(255, 77, 121, 0.04);
+            border: 2px dashed var(--accent-pink);
+            border-radius: 25px;
+            padding: 30px 15px;
+            margin: 20px 0;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .gift-trigger-box:active { transform: scale(0.97); }
+
+        .gift-icon {
+            font-size: 4rem;
+            color: var(--accent-pink);
+            animation: bounceGift 0.6s infinite alternate ease-in-out;
+            filter: drop-shadow(0 0 10px rgba(255,77,121,0.4));
+        }
+
+        @keyframes bounceGift {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-10px); }
+        }
+
+        .kiss-gif-container img {
+            width: 100%;
+            max-width: 260px;
+            height: auto;
+            border-radius: 20px;
+            box-shadow: 0 10px 25px rgba(255, 77, 121, 0.2);
+            border: 2px solid var(--accent-pink);
+        }
+
+        .premium-btn {
+            background: linear-gradient(90deg, var(--accent-pink), #ff758f);
+            color: var(--text-white);
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 30px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 25px;
+            box-shadow: 0 6px 25px rgba(255, 77, 121, 0.4);
+            letter-spacing: 1px;
+            transition: all 0.3s;
+        }
+        .premium-btn:active { transform: translateY(2px); }
+
+        @keyframes float {
+            0% { transform: translateY(0); }
+            100% { transform: translateY(-8px); }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="camera-flash" id="flash-overlay"></div>
+
+    <div class="container">
+        
+        <!-- PAGE 1: LOCK SCREEN (PIN: 2517) -->
+        <div id="page-1" class="card page active">
+            <div style="margin-bottom: 15px;">
+                <i class="fa-solid fa-heart-pulse text-2xl" style="color: var(--accent-pink); font-size: 2.5rem; filter: drop-shadow(0 0 8px var(--accent-pink));"></i>
+            </div>
+            <h2 style="font-size: 1.8rem; font-weight: 800; margin-bottom: 5px;">A surprise is waiting</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Hint: Our Bday dates 25** 🤫</p>
+            
+            <div class="pin-display">
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+                <div class="pin-dot"></div>
+            </div>
+            
+            <div class="keypad-grid">
+                <button class="key-btn" onclick="pressNum('1')">1</button>
+                <button class="key-btn" onclick="pressNum('2')">2</button>
+                <button class="key-btn" onclick="pressNum('3')">3</button>
+                <button class="key-btn" onclick="pressNum('4')">4</button>
+                <button class="key-btn" onclick="pressNum('5')">5</button>
+                <button class="key-btn" onclick="pressNum('6')">6</button>
+                <button class="key-btn" onclick="pressNum('7')">7</button>
+                <button class="key-btn" onclick="pressNum('8')">8</button>
+                <button class="key-btn" onclick="pressNum('9')">9</button>
+                <button class="key-btn" style="color: #ff4d4d; font-size: 1rem;" onclick="clearPin()">Clear</button>
+                <button class="key-btn" onclick="pressNum('0')">0</button>
+                <button class="key-btn" style="font-size: 1.1rem;" onclick="backspacePin()"><i class="fa-solid fa-backspace"></i></button>
+            </div>
+            <div id="error-text"></div>
+        </div>
+
+        <!-- PAGE 2: HERO WELCOME SCREEN -->
+        <div id="page-2" class="card page">
+            <div class="tagline">✨ Specially Crafted For You ✨</div>
+            <h1 style="font-size: 2.5rem; font-weight: 900; line-height: 1.2;">Happy Birthday <span style="color: var(--accent-pink); font-size: 3.2rem; display: block; filter: drop-shadow(0 0 10px rgba(255,77,121,0.3));">Akki 🎀💐</span></h1>
+            <p style="color: var(--text-muted); margin-top: 15px; font-size: 0.95rem; line-height: 1.5;">
+                I've built this little special private space just to celebrate you. Let's look inside your surprises...
+            </p>
+            <button class="premium-btn" onclick="nextPage('page-2', 'page-3')">Open Surprise ➡️</button>
+        </div>
+
+        <!-- PAGE 3: THE SQUAD (YOUR WORKING DIRECT GIF LINKS) -->
+        <div id="page-3" class="card page">
+            <div class="tagline">🐾 The Birthday Squad</div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">"They're super excited to celebrate you!"</p>
+            
+            <div class="cat-grid">
+                <div class="cat-box">
+                    <!-- Your Own Dancing Cat GIF -->
+                    <img src="https://i.postimg.cc/5tvLtt1N/cute-dancing.webp" alt="Cute Cat Dance">
+                    <p>Dance Mode On! 🕺</p>
+                </div>
+                <div class="cat-box">
+                    <!-- Your Own Happy Birthday Cat GIF -->
+                    <img src="https://i.postimg.cc/43CHjTc2/wum-Lmq-IVT4y-Dws-Ziq-D.webp" alt="Cute Cat Birthday">
+                    <p>Happy Birthday! 🎉</p>
+                </div>
+            </div>
+
+            <button class="premium-btn" onclick="nextPage('page-3', 'page-4')">Next Surprise ➡️</button>
+        </div>
+
+        <!-- PAGE 4: SPOTIFY ORIGINAL PLAYER -->
+        <div id="page-4" class="card page">
+            <div class="tagline">🎵 Our Soundtrack</div>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">“Put on your earphones, close your eyes, and feel the song 🎧✨”...</p>
+            
+            <div style="margin: 15px 0; border-radius: 12px; overflow: hidden; box-shadow: 0 10px 25px rgba(0,0,0,0.4);">
+                <iframe style="border-radius:12px" src="https://open.spotify.com/embed/track/0tgVpDi06FyKpA1z0VMD4v" width="100%" height="152" frameBorder="0" allowfullscreen="" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" loading="lazy"></iframe>
+            </div>
+
+            <button class="premium-btn" onclick="nextPage('page-4', 'page-5')">Next Surprise ➡️</button>
+        </div>
+
+        <!-- PAGE 5: CAMERA REVEAL WITH POLAROID QUOTES -->
+        <div id="page-5" class="card page">
+            <div class="tagline">📸 Memory Lane</div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;">Tap the camera box to trigger the flash and reveal our moments!</p>
+            
+            <div class="camera-trigger-zone" id="cam-box" onclick="clickFlashCamera()">
+                <div class="cam-icon"><i class="fa-solid fa-camera"></i></div>
+                <p style="font-weight: bold; margin-top: 10px; color: var(--accent-pink);" id="cam-status">TAP TO FLASH</p>
+            </div>
+
+            <div class="polaroid-stack" id="photos-area" style="display: none;">
+                <!-- Hand Hold Photo -->
+                <div class="polaroid-card">
+                    <img src="https://i.postimg.cc/JhHktz38/akki1-jpg.png" alt="Hand Hold Pic">
+                    <p>"Holding your hand is holding my whole world... 🤝❤️"</p>
+                </div>
+                <!-- Selfie Photo -->
+                <div class="polaroid-card">
+                    <img src="https://i.postimg.cc/y8kJr8bK/akki2-jpg.png" alt="Selfie Pic">
+                    <p>"My favorite person, my favorite smile! 📸✨"</p>
+                </div>
+            </div>
+
+            <button class="premium-btn" id="gallery-next-btn" style="display: none;" onclick="nextPage('page-5', 'page-6')">Next Surprise ➡️</button>
+        </div>
+
+        <!-- PAGE 6: INTERACTIVE CAKE CUTTING -->
+        <div id="page-6" class="card page">
+            <div class="tagline">🎂 Slice The Cake</div>
+            <p style="color: var(--text-muted); font-size: 0.9rem;" id="cake-hint">Tap on the cake to cut a perfect slice open</p>
+            
+            <div class="cake-box" id="cake-main" onclick="sliceCakeEffect()">🎂</div>
+            <h3 id="cake-feedback" style="color: var(--accent-gold); min-height: 25px; font-size: 1.1rem;"></h3>
+
+            <button class="premium-btn" id="cake-next-btn" style="display: none;" onclick="nextPage('page-6', 'page-7')">Read My Letter 💌</button>
+        </div>
+
+        <!-- PAGE 7: PRIVATE HEART LETTER -->
+        <div id="page-7" class="card page">
+            <div class="tagline">💌 From My Heart</div>
+            <div class="luxury-letter">
+                <p><strong>My Dearest Yashu papaw,</strong></p><br>
+                <p>I don't say this often enough, but having you in my life is the greatest thing that has ever happened to me. You bring so much peace, laughter, and light into my world, even on the darkest days.</p><br>
+                <p>On your birthday, I want to promise you that no matter how much time passes, my feelings for you will only grow stronger. I hope this birthday brings you all the joy and beautiful moments you deserve.</p><br>
+                <p style="text-align: right; font-weight: bold; margin-top: 15px; color: var(--accent-pink);">Forever Yours, ❤️</p>
+                <p style="text-align: right; font-weight: bold;">Gopaal 🌹</p>
+            </div>
+            <button class="premium-btn" onclick="nextPage('page-7', 'page-8')">Continue... 👉</button>
+        </div>
+
+        <!-- PAGE 8: SECRET POOKIE GIFT PAGE (YOUR OWN KISS GIF) -->
+        <div id="page-8" class="card page">
+            <div class="tagline">🎁 Wait, I almost forgot...</div>
+            <h2 style="font-size: 1.4rem; font-weight: bold; margin-bottom: 10px;">I haven't given you your gift yet! 👀</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 20px;">Click below to unlock your special birthday gift</p>
+            
+            <div class="gift-trigger-box" id="gift-box" onclick="revealKissGift()">
+                <div class="gift-icon"><i class="fa-solid fa-gift"></i></div>
+                <p style="font-weight: bold; margin-top: 12px; color: var(--accent-pink);" id="gift-status">TAP YOUR GIFT</p>
+            </div>
+
+            <div class="kiss-gif-container" id="kiss-area" style="display: none; flex-direction: column; align-items: center; margin-top: 20px;">
+                <!-- Your Own Kissing Cat GIF -->
+                <img src="https://i.postimg.cc/BbJxkfrt/cat-kiss.webp" alt="Cat Kiss Gift">
+                <h1 style="color: var(--accent-pink); font-size: 2.2rem; font-weight: 900; margin-top: 15px; text-shadow: 0 0 10px rgba(255,77,121,0.5); font-family: 'Georgia', serif;">Ummah... 💋❤️</h1>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        const REAL_PIN = "2517";
+        let enteredPin = "";
+
+        function pressNum(num) {
+            if (enteredPin.length < 4) {
+                enteredPin += num;
+                updateDotsDisplay();
+                if (enteredPin.length === 4) {
+                    setTimeout(checkSecretPin, 150);
+                }
+            }
+        }
+
+        function updateDotsDisplay() {
+            const dots = document.querySelectorAll('.pin-dot');
+            dots.forEach((dot, idx) => {
+                if (idx < enteredPin.length) {
+                    dot.classList.add('filled');
+                } else {
+                    dot.classList.remove('filled');
+                }
+            });
+        }
+
+        function clearPin() {
+            enteredPin = "";
+            updateDotsDisplay();
+            document.getElementById("error-text").innerText = "";
+        }
+
+        function backspacePin() {
+            enteredPin = enteredPin.slice(0, -1);
+            updateDotsDisplay();
+            document.getElementById("error-text").innerText = "";
+        }
+
+        function checkSecretPin() {
+            const currentCard = document.getElementById("page-1");
+            if (enteredPin === REAL_PIN) {
+                nextPage('page-1', 'page-2');
+            } else {
+                currentCard.classList.add('shake');
+                document.getElementById("error-text").innerText = "Wrong PIN! Try again ❤️";
+                setTimeout(() => {
+                    currentCard.classList.remove('shake');
+                    clearPin();
+                }, 400);
+            }
+        }
+
+        function nextPage(currPage, nextPage) {
+            document.getElementById(currPage).classList.remove('active');
+            setTimeout(() => {
+                document.getElementById(nextPage).classList.add('active');
+            }, 100);
+        }
+
+        function clickFlashCamera() {
+            const flash = document.getElementById("flash-overlay");
+            flash.classList.add("flash-on");
+            
+            setTimeout(() => {
+                flash.classList.remove("flash-on");
+                const photoStack = document.getElementById("photos-area");
+                photoStack.style.display = "flex";
+                
+                document.getElementById("gallery-next-btn").style.display = "block";
+                document.getElementById("cam-status").innerText = "📸 MOMENTS CAPTURED!";
+                document.getElementById("cam-box").style.borderColor = "#ffd700";
+            }, 350);
+        }
+
+        function sliceCakeEffect() {
+            const cake = document.getElementById("cake-main");
+            cake.style.transform = "scale(1.15) rotate(4deg)";
+            setTimeout(() => {
+                cake.innerText = "¼✨🍰";
+                document.getElementById("cake-hint").innerText = "🎉 Celebration Complete!";
+                document.getElementById("cake-feedback").innerText = "Perfect Slice! Make a wish! 💖";
+                document.getElementById("cake-next-btn").style.display = "block";
+            }, 180);
+        }
+
+        function revealKissGift() {
+            const giftBox = document.getElementById("gift-box");
+            giftBox.style.display = "none";
+            
+            const kissArea = document.getElementById("kiss-area");
+            kissArea.style.display = "flex";
+        }
+    </script>
+</body>
+</html>
